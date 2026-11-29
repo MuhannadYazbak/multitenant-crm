@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from "react"
 import { VehicleData} from "@/app/types/vehicle"
+import { useTranslations } from "next-intl"
 
 interface VehicleModalProps {
   isOpen: boolean
@@ -16,6 +17,8 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
     plate_no: ""
   })
   const [error, setError] = useState<string | null>(null)
+  const t = useTranslations("Tabs");
+  const tCommon = useTranslations("Common");
 
   if (!isOpen) return null
 
@@ -55,7 +58,7 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-800">
         <div className="mb-4 flex items-center justify-between border-b pb-3">
           <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
-            Add New Vehicle
+            {t("addVehicle")}
           </h3>
           <button
             onClick={onClose}
@@ -74,7 +77,7 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Manufacturer
+              {t("manufacturer")}
             </label>
             <input
               type="text"
@@ -88,7 +91,7 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Model
+              {t("model")}
             </label>
             <input
               type="text"
@@ -102,7 +105,7 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Year
+              {t("year")}
             </label>
             <input
               type="number"
@@ -115,7 +118,7 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Plate Number
+              {t("plateNo")}
             </label>
             <input
               type="text"
@@ -133,13 +136,13 @@ export default function VehicleModal({ isOpen, onClose, onAdd }: VehicleModalPro
               onClick={onClose}
               className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
             <button
               type="submit"
               className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              Add Vehicle
+              {t("addVehicle")}
             </button>
           </div>
         </form>

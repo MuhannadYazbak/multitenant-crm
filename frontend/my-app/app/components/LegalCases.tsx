@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { LegalCase } from '@/app/types/legal';
 import { fetchClientCases, fetchCaseDetails, archiveLegalCase, createLegalCase } from '@/app/lib/api';
 import TabsSection from './TabsSections';
+import { useTranslations } from 'next-intl';
 import NotesTab from './NotesTab'
 import DocumentsTab from './DocumentsTab'
 import BillingTab from './BillingTab'
@@ -16,6 +17,8 @@ interface LegalCasesProps {
 export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
   const [cases, setCases] = useState<LegalCase[]>([]);
   const [loadingCases, setLoadingCases] = useState(true);
+  const t = useTranslations("Tabs");
+  const tCommon = useTranslations("Common");
 
   // New Case Modal States
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -121,12 +124,12 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
     <div className="space-y-4">
       {/* Top Header Bar with Add Case Button */}
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold text-gray-800">Client Legal Cases</h3>
+        <h3 className="text-lg font-bold text-gray-800">{t("legal")}</h3>
         <button
           onClick={() => setIsCreateOpen(true)}
           className="px-3.5 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition"
         >
-          + Add New Case
+          {t("addCase")}
         </button>
       </div>
 
@@ -135,11 +138,11 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
         <table className="w-full text-left text-sm text-gray-600">
           <thead className="bg-gray-50 text-gray-700 font-semibold border-b">
             <tr>
-              <th className="p-3">Case Number</th>
-              <th className="p-3">Type</th>
-              <th className="p-3">Court</th>
-              <th className="p-3">Status</th>
-              <th className="p-3 text-right">Action</th>
+              <th className="p-3">{t("caseNo")}</th>
+              <th className="p-3">{t("type")}</th>
+              <th className="p-3">{t("court")}</th>
+              <th className="p-3">{t("status")}</th>
+              <th className="p-3 text-right">{t("action")}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -152,7 +155,7 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
             ) : activeCases.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-4 text-center text-gray-400 italic">
-                  No active legal cases assigned to this client.
+                  {t("noCases")}
                 </td>
               </tr>
             ) : (
@@ -194,7 +197,7 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-lg font-bold text-gray-900">Create New Legal Case</h3>
+              <h3 className="text-lg font-bold text-gray-900">{t("createCase")}</h3>
               <button
                 onClick={() => setIsCreateOpen(false)}
                 className="text-gray-400 hover:text-gray-600 font-semibold"
@@ -206,7 +209,7 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
             <form onSubmit={handleCreateCase} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                  Case Number
+                  {t("caseNo")}
                 </label>
                 <input
                   type="text"
@@ -220,24 +223,24 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                  Case Type
+                  {t("type")}
                 </label>
                 <select
                   value={caseType}
                   onChange={(e) => setCaseType(e.target.value)}
                   className="w-full p-2 border rounded-md text-sm bg-white"
                 >
-                  <option value="Civil Litigation">Civil Litigation</option>
-                  <option value="Commercial Dispute">Commercial Dispute</option>
-                  <option value="Employment Law">Employment Law</option>
-                  <option value="Real Estate">Real Estate</option>
-                  <option value="Intellectual Property">Intellectual Property</option>
+                  <option value="Civil Litigation">{t("civil")}</option>
+                  <option value="Commercial Dispute">{t("commercial")}</option>
+                  <option value="Employment Law">{t("employment")}</option>
+                  <option value="Real Estate">{t("estate")}</option>
+                  <option value="Intellectual Property">{t("intellectual")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                  Court / Jurisdiction (Optional)
+                  {t("court")}
                 </label>
                 <input
                   type="text"
@@ -254,14 +257,14 @@ export default function LegalCases({ tenant, clientId }: LegalCasesProps) {
                   onClick={() => setIsCreateOpen(false)}
                   className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition"
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition"
                 >
-                  {creating ? 'Creating...' : 'Create Case'}
+                  {creating ? t("creating") : t("createDone")}
                 </button>
               </div>
             </form>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { fetchTenantUsers, createTenantUser, updateTenantUser, deleteTenantUser } from "@/app/lib/api";
+import { useTranslations } from "next-intl";
 
 interface TenantUser {
   id: number;
@@ -16,6 +17,8 @@ interface TenantUser {
 }
 
 export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { tenantSlug: string }) {
+  const t = useTranslations("Users");
+  const tCommon = useTranslations("Common");
   const [users, setUsers] = useState<TenantUser[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -146,32 +149,88 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
     }
   };
 
+  const formatDate = (dateStr?: string | null) => {
+    if (!dateStr) return "N/A";
+    const date = new Date(dateStr);
+    return isNaN(date.getTime()) ? dateStr : date.toLocaleString();
+  };
+
   return (
     <div className="p-6 bg-white rounded-lg border border-slate-200 shadow-sm">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-xl font-bold text-slate-800">Team Members</h2>
-          <p className="text-sm text-slate-500">Manage user access and roles for your workspace.</p>
+          <h2 className="text-xl font-bold text-slate-800">{t("title")}</h2>
+          <p className="text-sm text-slate-500">{t("subTitle")}</p>
         </div>
         <button
           onClick={() => setShowModal(true)}
           className="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition text-sm"
         >
-          + Add New User
+          {t("add")}
         </button>
       </div>
 
       {error && <div className="p-3 mb-4 bg-red-50 text-red-600 text-sm rounded">{error}</div>}
 
-      <table className="w-full text-left text-sm text-slate-600 border-collapse">
+      {/* MOBILE CARD STACK (< 768px) */}
+          <div className="md:hidden space-y-3">
+            {users.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-400 border border-slate-200 rounded-lg">
+                {t("noUsers")}
+              </div>
+            ) : (
+              users.map((user) => (
+                <div
+                  key={user.id}
+                  className="p-3.5 border border-slate-200 rounded-lg bg-slate-50/40 space-y-2.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-slate-800 break-all min-w-0">
+                      {user.full_name}
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                      {user.email}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1 text-slate-600 border-t border-slate-100 pt-2">
+                    <p>
+                      <span className="font-medium text-slate-700">{t("lastActive")}:</span>{" "}
+                      <span className="text-slate-500">{formatDate(user.last_active)}</span>
+                    </p>
+                    <p className="capitalize break-words">
+                      <span className="font-medium text-slate-700">{t("status")}:</span>{" "}
+                      {user.is_active}
+                    </p>
+                    <p className="capitalize break-words">
+                      <span className="font-medium text-slate-700">{t("actions")}:</span>{" "}
+                      <button
+                    onClick={(e) => handleSoftDelete(e, user)}
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition ${
+                      user.is_active
+                        ? "text-red-600 hover:bg-red-50 border border-red-200"
+                        : "text-green-600 hover:bg-green-50 border border-green-200"
+                    }`}
+                  >
+                    {user.is_active ? t("deactivate") : t("activate")}
+                  </button>
+                    </p>
+                  </div>
+
+                 
+                </div>
+              ))
+            )}
+          </div>
+      <table className="hidden md:block w-full overflow-x-0 text-left text-sm text-slate-600 border-collapse">
         <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
           <tr>
-            <th className="p-3">Name</th>
-            <th className="p-3">Email</th>
-            <th className="p-3">Role</th>
-            <th className="p-3">Status</th>
-            <th className="p-3">Last Active</th>
-            <th className="p-3 text-right">Actions</th>
+            <th className="p-3">{t("name")}</th>
+            <th className="p-3">{t("email")}</th>
+            <th className="p-3">{t("role")}</th>
+            <th className="p-3">{t("status")}</th>
+            <th className="p-3">{t("lastActive")}</th>
+            <th className="p-3 text-right">{t("actions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -192,7 +251,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                 <td className="p-3">{u.email}</td>
                 <td className="p-3">
                   <span className="px-2 py-0.5 rounded text-xs bg-slate-100 font-semibold text-slate-700">
-                    {u.role_name || (u.role_id === 1 ? "Admin" : u.role_id === 2 ? "Manager" : "Viewer")}
+                    {u.role_name || (u.role_id === 1 ? t("admin") : u.role_id === 2 ? t("manager") : t("viewer"))}
                   </span>
                 </td>
                 <td className="p-3">
@@ -201,7 +260,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                       u.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                     }`}
                   >
-                    {u.is_active ? "Active" : "Inactive"}
+                    {u.is_active ? t("active") : t("inactive")}
                   </span>
                 </td>
                 <td className="p-3 text-xs text-slate-400">
@@ -220,7 +279,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                         : "text-green-600 hover:bg-green-50 border border-green-200"
                     }`}
                   >
-                    {u.is_active ? "Deactivate" : "Activate"}
+                    {u.is_active ? t("deactivate") : t("activate")}
                   </button>
                 </td>
               </tr>
@@ -233,10 +292,10 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
       {showModal && (
         <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Add User to Workspace</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-4">{t("addTitle")}</h3>
             <form onSubmit={handleCreateUser} className="flex flex-col gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("fullName")}</label>
                 <input
                   type="text"
                   required
@@ -247,7 +306,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("email")}</label>
                 <input
                   type="email"
                   required
@@ -258,7 +317,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Password</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("password")}</label>
                 <input
                   type="password"
                   required
@@ -269,16 +328,16 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Role</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("role")}</label>
                 <select
                   value={formData.role_id}
                   onChange={(e) => setFormData({ ...formData, role_id: Number(e.target.value) })}
                   className="w-full p-2 border border-slate-300 rounded text-sm outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value={3}>Viewer (Read-only)</option>
-                  <option value={5}>Editor (Read/Write, No User Mgmt)</option>
-                  <option value={2}>Manager (Read/Write)</option>
-                  <option value={1}>Admin (Full Access)</option>
+                  <option value={3}>{t("optionViewer")}</option>
+                  <option value={5}>{t("optionEditor")}</option>
+                  <option value={2}>{t("optionManager")}</option>
+                  <option value={1}>{t("optionAdmin")}</option>
                 </select>
               </div>
 
@@ -288,14 +347,14 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 border rounded text-slate-600 text-sm hover:bg-slate-50"
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
                   className="px-4 py-2 bg-blue-600 text-white rounded text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {loading ? "Creating..." : "Create User"}
+                  {loading ? t("creating") : t("create")}
                 </button>
               </div>
             </form>
@@ -307,10 +366,10 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Edit Team Member</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-4">{t("edit")}</h3>
             <form onSubmit={handleUpdateUser} className="flex flex-col gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("fullName")}</label>
                 <input
                   type="text"
                   required
@@ -321,7 +380,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("email")}</label>
                 <input
                   type="email"
                   required
@@ -332,16 +391,16 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Role</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t("role")}</label>
                 <select
                   value={editFormData.role_id}
                   onChange={(e) => setEditFormData({ ...editFormData, role_id: Number(e.target.value) })}
                   className="w-full p-2 border border-slate-300 rounded text-sm outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value={3}>Viewer (Read-only)</option>
-                  <option value={5}>Editor (Read/Write, No User Mgmt)</option>
-                  <option value={2}>Manager (Read/Write)</option>
-                  <option value={1}>Admin (Full Access)</option>
+                  <option value={3}>{t("optionViewer")}</option>
+                  <option value={5}>{t("optionEditor")}</option>
+                  <option value={2}>{t("optionManager")}</option>
+                  <option value={1}>{t("optionAdmin")}</option>
                 </select>
               </div>
 
@@ -354,7 +413,7 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                   className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="edit_is_active" className="text-sm text-slate-700">
-                  Active Account
+                  {t("activeAccount")}
                 </label>
               </div>
 
@@ -364,14 +423,14 @@ export default function TenantUserManagement({ tenantSlug: propTenantSlug }: { t
                   onClick={() => setShowEditModal(false)}
                   className="px-4 py-2 border rounded text-slate-600 text-sm hover:bg-slate-50"
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
                   className="px-4 py-2 bg-blue-600 text-white rounded text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {loading ? "Saving..." : "Save Changes"}
+                  {loading ? tCommon("saving") : tCommon("save")}
                 </button>
               </div>
             </form>

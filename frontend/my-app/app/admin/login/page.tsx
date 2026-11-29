@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch } from "@/app/lib/api";
 import { AuthResponse } from "@/app/types/auth";
+import { useTranslations } from "next-intl";
+import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -12,6 +14,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Login");
 
 const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -63,13 +66,19 @@ const handleSubmit = async (e: React.FormEvent) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900 text-slate-100 p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-xl p-8 shadow-2xl">
+        {/* <div className="p-4">
+        <LanguageSwitcher />
+      </div> */}
         <div className="mb-6 text-center">
+          <div className="p-4">
+            <LanguageSwitcher />
+          </div>
           <span className="inline-block px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-semibold uppercase tracking-wider rounded-full mb-2">
-            System Administration
+            {t("system")} 
           </span>
-          <h1 className="text-2xl font-bold text-white">Admin Console</h1>
+          <h1 className="text-2xl font-bold text-white">{t("console")}</h1>
           <p className="text-sm text-slate-400 mt-1">
-            Sign in with your unified user account
+            {t("subTitle")}
           </p>
         </div>
 
@@ -82,7 +91,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1">
-              Admin Email
+              {t("adminEmail")}
             </label>
             <input
               type="email"
@@ -96,7 +105,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
           <div>
             <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1">
-              Password
+              {t("password")}
             </label>
             <input
               type="password"
@@ -113,7 +122,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             disabled={loading}
             className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium rounded-lg transition-colors duration-150 flex items-center justify-center"
           >
-            {loading ? "Authenticating..." : "Sign In to Admin Portal"}
+            {loading ? t("verifying") : t("signInAdmin")}
           </button>
         </form>
 
@@ -125,7 +134,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Back to Tenant Login
+            {t("backUser")}
           </Link>
         </div>
       </div>

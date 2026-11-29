@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import TenantUserManagement from "@/app/components/TenantUserManagement";
 import Navbar from "@/app/components/Navbar";
+import { useTranslations } from "next-intl";
 
 export default function TenantUsersPage() {
   const router = useRouter();
   const params = useParams();
+  const t = useTranslations("Common");
   
   // Gracefully resolve tenant parameter from params (handles [tenant] or [slug])
   const rawTenant = params?.tenant || params?.slug;
@@ -41,7 +43,7 @@ export default function TenantUsersPage() {
   }, [tenantSlug, router]);
 
   if (!tenantSlug || isManager === null) {
-    return <div className="p-8 text-slate-500 font-medium">Loading workspace users...</div>;
+    return <div className="p-8 text-slate-500 font-medium">{t("loading")}</div>;
   }
 
   return (
@@ -50,7 +52,7 @@ export default function TenantUsersPage() {
       <Navbar tenantName={tenantSlug}/>
       <TenantUserManagement tenantSlug={tenantSlug} />
       <div className="flex justify-center items-center font-semibold pt-3">
-        <button className="bg-indigo-200 hover:bg-indigo-300" onClick={()=>router.back()}>Back</button>
+        <button className="bg-indigo-200 hover:bg-indigo-300" onClick={()=>router.back()}>{t("back")}</button>
         </div>
     </div>
   );

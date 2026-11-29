@@ -4,6 +4,8 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch } from "@/app/lib/api";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import LanguageSwitcher from "./components/LanguageSwitcher";
 
 interface UserAuthResponse {
   access_token: string;
@@ -28,6 +30,7 @@ function LoginForm() {
   
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("Login");
 
   // Display notice if redirected from expired session
   useEffect(() => {
@@ -89,14 +92,17 @@ function LoginForm() {
 
   return (
     <div className="p-8 bg-white border border-slate-200 rounded-lg w-[350px] shadow-md">
+      <div className="flex p-4 items-center justify-center">
+        <LanguageSwitcher />
+      </div>
       <h2 className="text-xl font-bold text-center mb-6 text-slate-800">
-        User Workspace Login
+        {t("userTitle")}
       </h2>
 
       <form onSubmit={handleLogin} className="flex flex-col gap-4">
         <div>
           <label className="block mb-1 text-sm text-slate-600 font-medium">
-            Email Address
+            {t("email")}
           </label>
           <input
             suppressHydrationWarning
@@ -110,7 +116,7 @@ function LoginForm() {
 
         <div>
           <label className="block mb-1 text-sm text-slate-600 font-medium">
-            Password
+            {t("password")}
           </label>
           <input
             suppressHydrationWarning
@@ -135,7 +141,7 @@ function LoginForm() {
               : "bg-blue-600 hover:bg-blue-700"
           }`}
         >
-          {loading ? "Verifying..." : "Sign In"}
+          {loading ? t("verifying") : t("signIn")}
         </button>
       </form>
 
@@ -144,17 +150,17 @@ function LoginForm() {
           href="/admin/login"
           className="text-xs font-medium text-slate-400 hover:text-slate-600 transition underline underline-offset-4"
         >
-          Admin Tenant Portal →
+          {t("goAdmin")}
         </Link>
       </div>
 
       <div className="flex items-center justify-between text-sm mt-4">
-        <span className="text-gray-500">Forgot credentials?</span>
+        <span className="text-gray-500">{t("forgot")}</span>
         <Link
           href="/forgot-password"
           className="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs"
         >
-          Reset Password
+          {t("reset")}
         </Link>
       </div>
     </div>

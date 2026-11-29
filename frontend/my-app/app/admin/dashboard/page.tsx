@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import AuditLogTable from "@/app/components/AuditLogTable"; // Adjust path if placed in @/components/AuditLogTable
+import { useTranslations } from "next-intl";
+import AdminNavbar from "@/app/components/AdminNavBar";
+import AuditLogTable from "@/app/components/AuditLogTable";
 
 interface Role {
   id: number;
@@ -27,6 +28,9 @@ interface Tenant {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const t = useTranslations("Admin");
+  const tCommon = useTranslations("Common");
+
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [activeTab, setActiveTab] = useState<"tenants" | "audit">("tenants");
@@ -176,10 +180,14 @@ export default function AdminDashboardPage() {
     localStorage.removeItem("user_data");
     localStorage.removeItem("tenant_slug");
 
-    document.cookie = "admin_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-    document.cookie = "auth_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-    document.cookie = "user_role=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-    document.cookie = "tenant_slug=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    document.cookie =
+      "admin_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    document.cookie =
+      "auth_token=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    document.cookie =
+      "user_role=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    document.cookie =
+      "tenant_slug=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
 
     window.location.href = "/admin/login";
   };
@@ -187,176 +195,271 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center font-sans">
-        <p className="text-slate-400">Loading system administration console...</p>
+        <p className="text-slate-400">{tCommon("loading")}</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 p-6 md:p-10 font-sans">
-      <div className="max-w-6xl mx-auto space-y-6">
-        
-        {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white">System Admin Console</h1>
-              {currentUser && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  {currentUser.roles[0]?.name.toUpperCase() || "ADMIN"}
-                </span>
-              )}
+    <div className="min-h-screen bg-slate-900 text-slate-100 font-sans overflow-x-hidden">
+      {/* Top Admin Navbar with Language Switcher */}
+      <AdminNavbar
+        roleLabel={currentUser?.roles[0]?.name}
+        userEmail={currentUser?.email}
+        onLogout={handleLogout}
+      />
+
+      <div className="p-3 sm:p-6 md:p-10">
+        <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+          {/* Page Title & Primary Action Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-800 p-4 sm:p-6 rounded-xl border border-slate-700 shadow-lg">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <h1 className="text-xl sm:text-2xl font-bold text-white">
+                  {t("title")}
+                </h1>
+                {currentUser && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
+                    {currentUser.roles[0]?.name.toUpperCase() || "ADMIN"}
+                  </span>
+                )}
+              </div>
+              <p className="text-slate-400 text-xs sm:text-sm mt-1">
+                {t("subtitle")}
+              </p>
             </div>
-            <p className="text-slate-400 text-sm mt-1">
-              Manage schema isolation, workspace status, and system audit logs
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
+
             <button
+              type="button"
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
+              className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium rounded-lg transition-colors shadow-sm whitespace-nowrap text-center shrink-0"
             >
-              + Add Tenant
+              {t("addTenant")}
             </button>
-            <Link
-              href="/"
-              className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium rounded-lg transition-colors"
-            >
-              Tenant Portal
-            </Link>
+          </div>
+
+          {error && (
+            <div className="p-3 sm:p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-xs sm:text-sm">
+              {error}
+            </div>
+          )}
+
+          {/* View Selection Tabs */}
+          <div className="flex overflow-x-auto border-b border-slate-700 gap-4">
             <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-sm font-medium rounded-lg transition-colors"
+              type="button"
+              onClick={() => setActiveTab("tenants")}
+              className={`pb-3 text-xs sm:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap shrink-0 ${
+                activeTab === "tenants"
+                  ? "border-indigo-500 text-indigo-400"
+                  : "border-transparent text-slate-400 hover:text-slate-200"
+              }`}
             >
-              Log Out
+              {t("tenantsTab")} ({tenants.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("audit")}
+              className={`pb-3 text-xs sm:text-sm font-semibold transition-colors border-b-2 whitespace-nowrap shrink-0 ${
+                activeTab === "audit"
+                  ? "border-indigo-500 text-indigo-400"
+                  : "border-transparent text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {t("auditTab")}
             </button>
           </div>
-        </div>
 
-        {error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm">
-            {error}
-          </div>
-        )}
+          {/* --- Tenants View --- */}
+          {activeTab === "tenants" && (
+            <>
+              {/* MOBILE CARD STACK (< 768px) */}
+              <div className="md:hidden space-y-3">
+                {tenants.length === 0 ? (
+                  <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 text-center text-sm text-slate-500">
+                    {t("noTenants")}
+                  </div>
+                ) : (
+                  tenants.map((tenant) => (
+                    <div
+                      key={tenant.id}
+                      className="bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-md space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              dir="ltr"
+                              className="text-xs text-slate-500 font-mono shrink-0"
+                            >
+                              #{tenant.id}
+                            </span>
+                            <p className="font-semibold text-white text-base break-words">
+                              {tenant.company_name}
+                            </p>
+                          </div>
+                          <p className="uppercase text-xs tracking-wider font-semibold text-indigo-400 mt-1">
+                            {tenant.tenant_type}
+                          </p>
+                        </div>
 
-        {/* View Selection Tabs */}
-        <div className="flex border-b border-slate-700 gap-4">
-          <button
-            onClick={() => setActiveTab("tenants")}
-            className={`pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === "tenants"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Tenant Workspaces ({tenants.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("audit")}
-            className={`pb-3 text-sm font-semibold transition-colors border-b-2 ${
-              activeTab === "audit"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            System Audit Logs
-          </button>
-        </div>
-
-        {/* --- Tenants View --- */}
-        {activeTab === "tenants" && (
-          <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-900/50 uppercase text-xs tracking-wider text-slate-400 border-b border-slate-700">
-                  <tr>
-                    <th className="px-6 py-4">ID</th>
-                    <th className="px-6 py-4">Company Name</th>
-                    <th className="px-6 py-4">Vertical</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Lifecycle Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-700/60">
-                  {tenants.map((tenant) => (
-                    <tr key={tenant.id} className="hover:bg-slate-700/30 transition-colors">
-                      <td className="px-6 py-4 text-slate-500 font-mono">#{tenant.id}</td>
-                      <td className="px-6 py-4 font-medium text-white">{tenant.company_name}</td>
-                      <td className="px-6 py-4 uppercase text-xs tracking-wider font-semibold text-indigo-400">
-                        {tenant.tenant_type}
-                      </td>
-                      <td className="px-6 py-4">
                         <span
-                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
                             tenant.status === "active"
                               ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                               : tenant.status === "frozen"
-                              ? "bg-amber500/10 text-amber-400 border border-amber-500/20"
+                              ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                               : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
                           }`}
                         >
-                          {tenant.status.toUpperCase()}
+                          {t(tenant.status.toUpperCase())}
                         </span>
-                      </td>
-                      <td className="px-6 py-4 text-right space-x-2">
+                      </div>
+
+                      <div className="pt-2.5 border-t border-slate-700/80 flex flex-wrap gap-2">
                         {tenant.status !== "active" && (
                           <button
+                            type="button"
                             onClick={() => handleStatusChange(tenant.company_name, "active")}
                             disabled={actionLoading === tenant.company_name}
-                            className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-md text-xs font-medium transition-colors"
+                            className="flex-1 py-1.5 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-md text-xs font-medium transition-colors text-center"
                           >
-                            Activate
+                            {t("activate")}
                           </button>
                         )}
                         {tenant.status !== "frozen" && (
                           <button
+                            type="button"
                             onClick={() => handleStatusChange(tenant.company_name, "frozen")}
                             disabled={actionLoading === tenant.company_name}
-                            className="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/30 rounded-md text-xs font-medium transition-colors"
+                            className="flex-1 py-1.5 px-3 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/30 rounded-md text-xs font-medium transition-colors text-center"
                           >
-                            Freeze
+                            {t("freeze")}
                           </button>
                         )}
                         {tenant.status !== "deleted" && (
                           <button
+                            type="button"
                             onClick={() => handleStatusChange(tenant.company_name, "deleted")}
                             disabled={actionLoading === tenant.company_name}
-                            className="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-md text-xs font-medium transition-colors"
+                            className="flex-1 py-1.5 px-3 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-md text-xs font-medium transition-colors text-center"
                           >
-                            Delete
+                            {t("deleteTenant")}
                           </button>
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                  {tenants.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                        No tenant accounts found in database.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* DESKTOP / TABLET TABLE (>= 768px) */}
+              <div className="hidden md:block bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-xl">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-start text-sm text-slate-300">
+                    <thead className="bg-slate-900/50 uppercase text-xs tracking-wider text-slate-400 border-b border-slate-700">
+                      <tr>
+                        <th className="px-6 py-4 whitespace-nowrap">{t("id")}</th>
+                        <th className="px-6 py-4 whitespace-nowrap">{t("companyName")}</th>
+                        <th className="px-6 py-4 whitespace-nowrap">{t("vertical")}</th>
+                        <th className="px-6 py-4 whitespace-nowrap">{t("status")}</th>
+                        <th className="px-6 py-4 text-end whitespace-nowrap">
+                          {t("lifecycleActions")}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-700/60">
+                      {tenants.map((tenant) => (
+                        <tr key={tenant.id} className="hover:bg-slate-700/30 transition-colors">
+                          <td dir="ltr" className="px-6 py-4 text-slate-500 font-mono">
+                            #{tenant.id}
+                          </td>
+                          <td className="px-6 py-4 font-medium text-white">
+                            {tenant.company_name}
+                          </td>
+                          <td className="px-6 py-4 uppercase text-xs tracking-wider font-semibold text-indigo-400">
+                            {tenant.tenant_type}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                tenant.status === "active"
+                                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                  : tenant.status === "frozen"
+                                  ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                                  : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                              }`}
+                            >
+                              {t(tenant.status.toUpperCase())}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-end whitespace-nowrap">
+                            <div className="inline-flex items-center gap-2">
+                              {tenant.status !== "active" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(tenant.company_name, "active")}
+                                  disabled={actionLoading === tenant.company_name}
+                                  className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-md text-xs font-medium transition-colors"
+                                >
+                                  {t("activate")}
+                                </button>
+                              )}
+                              {tenant.status !== "frozen" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(tenant.company_name, "frozen")}
+                                  disabled={actionLoading === tenant.company_name}
+                                  className="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-500/30 rounded-md text-xs font-medium transition-colors"
+                                >
+                                  {t("freeze")}
+                                </button>
+                              )}
+                              {tenant.status !== "deleted" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(tenant.company_name, "deleted")}
+                                  disabled={actionLoading === tenant.company_name}
+                                  className="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-md text-xs font-medium transition-colors"
+                                >
+                                  {t("deleteTenant")}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {tenants.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
+                            {t("noTenants")}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* --- Audit Logs View --- */}
+          {activeTab === "audit" && (
+            <div className="min-w-0">
+              <AuditLogTable />
             </div>
-          </div>
-        )}
-
-        {/* --- Audit Logs View --- */}
-        {activeTab === "audit" && (
-          <AuditLogTable />
-        )}
-
+          )}
+        </div>
       </div>
 
       {/* --- Provision Tenant Modal --- */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
-            <h3 className="text-xl font-bold text-white mb-1">Provision New Tenant</h3>
-            <p className="text-slate-400 text-xs mb-4">
-              Create a schema-isolated database workspace for a new client.
-            </p>
+          <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md p-4 sm:p-6 shadow-2xl relative">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
+              {t("modalTitle")}
+            </h3>
+            <p className="text-slate-400 text-xs mb-4">{t("modalSubtitle")}</p>
 
             {modalError && (
               <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg text-xs">
@@ -367,25 +470,27 @@ export default function AdminDashboardPage() {
             <form onSubmit={handleCreateTenant} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-300 uppercase mb-1">
-                  Company Name / Workspace ID
+                  {t("companyIdLabel")}
                 </label>
                 <input
                   type="text"
                   required
+                  dir="ltr"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="e.g. company-e"
+                  placeholder={t("companyIdPlaceholder")}
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 uppercase mb-1">
-                  Workspace Password
+                  {t("passwordLabel")}
                 </label>
                 <input
                   type="password"
                   required
+                  dir="ltr"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -395,33 +500,33 @@ export default function AdminDashboardPage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 uppercase mb-1">
-                  Vertical Industry Type
+                  {t("verticalLabel")}
                 </label>
                 <select
                   value={tenantType}
                   onChange={(e: any) => setTenantType(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="general">General (Standard CRM)</option>
-                  <option value="insurance">Insurance (Policies & Coverage)</option>
-                  <option value="legal">Legal (Cases & Court Tracking)</option>
+                  <option value="general">{t("verticalGeneral")}</option>
+                  <option value="insurance">{t("verticalInsurance")}</option>
+                  <option value="legal">{t("verticalLegal")}</option>
                 </select>
               </div>
 
-              <div className="flex justify-end gap-3 mt-6 pt-2 border-t border-slate-700">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 mt-6 pt-3 border-t border-slate-700">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm font-medium rounded-lg transition-colors"
+                  className="w-full sm:w-auto px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm font-medium rounded-lg transition-colors"
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={provisioning}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {provisioning ? "Provisioning..." : "Create Tenant"}
+                  {provisioning ? t("provisioning") : t("createTenant")}
                 </button>
               </div>
             </form>

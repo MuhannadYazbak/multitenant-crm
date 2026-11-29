@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from "react"
 import { WitnessData } from "@/app/types/witness"
+import { useTranslations } from "next-intl"
 
 interface WitnessModalProps {
     isOpen: boolean
@@ -17,6 +18,8 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
         address: ""
     })
     const [error, setError] = useState<string | null>(null)
+    const t = useTranslations("Tabs");
+    const tCommon = useTranslations("Common");
 
     if (!isOpen) return null
 
@@ -61,7 +64,7 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
             <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-800">
                 <div className="mb-4 flex items-center justify-between border-b pb-3">
                     <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
-                        Add New Witness
+                        {t("addWitness")}
                     </h3>
                     <button
                         onClick={onClose}
@@ -80,7 +83,7 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Name
+                            {t("name")}
                         </label>
                         <input
                             type="text"
@@ -94,11 +97,11 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
 
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Age
+                            {t("age")}
                         </label>
                         <input
                             type="number"
-                            placeholder="Witness Age"
+                            placeholder={t("agePlaceholder")}
                             value={witness.age}
                             onChange={(e) => handleChange("age", e.target.value)}
                             className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-white"
@@ -107,11 +110,11 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Phone
+                            {t("phone")}
                         </label>
                         <input
                             type="text"
-                            placeholder="Witness Phone Number"
+                            placeholder={t("witnessPhone")}
                             value={witness.phone}
                             onChange={(e) => handleChange("phone", e.target.value)}
                             className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-white"
@@ -120,11 +123,11 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Email
+                            {t("email")}
                         </label>
                         <input
                             type="text"
-                            placeholder="Witness Email"
+                            placeholder={t("witnessEmail")}
                             value={witness.email}
                             onChange={(e) => handleChange("email", e.target.value)}
                             className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-white"
@@ -138,13 +141,13 @@ export default function WitnessModal({ isOpen, onClose, onAdd }: WitnessModalPro
                             onClick={onClose}
                             className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
-                            Cancel
+                            {tCommon("cancel")}
                         </button>
                         <button
                             type="submit"
                             className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                         >
-                            Add Witness
+                            {t("addWitness")}
                         </button>
                     </div>
                 </form>

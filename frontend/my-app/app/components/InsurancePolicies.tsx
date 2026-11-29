@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchClientPolicies, createPolicy, deletePolicy } from "@/app/lib/api";
 import { InsurancePolicy } from "../types/insurancePolicy";
 import TabsSection from "./TabsSections";
+import { useTranslations } from "next-intl";
 
 interface Props {
   tenant: string;
@@ -15,6 +16,8 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
   const [policies, setPolicies] = useState<InsurancePolicy[]>([]);
   const [loadingPolicies, setLoadingPolicies] = useState(true);
   const [isInsuranceTenant, setIsInsuranceTenant] = useState(true);
+  const t = useTranslations("Tabs");
+  const tCommon = useTranslations("Common");
 
 
   // New policy modal state
@@ -129,13 +132,13 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
       {/* Top Header Bar */}
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-          🛡️ Insurance Policies
+          {t("policiesHead")}
         </h3>
         <button
           onClick={() => setIsCreateOpen(true)}
           className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-md text-sm font-medium transition"
         >
-          + Add New Policy
+          {t("addPolicy")}
         </button>
       </div>
 
@@ -144,9 +147,9 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
         <table className="w-full text-left text-sm text-slate-600">
           <thead className="bg-slate-50 text-slate-700 font-semibold border-b">
             <tr>
-              <th className="p-3">Policy Number</th>
-              <th className="p-3">Coverage Amount</th>
-              <th className="p-3 text-right">Actions</th>
+              <th className="p-3">{t("policyNo")}</th>
+              <th className="p-3">{t("coverage")}</th>
+              <th className="p-3">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -159,7 +162,7 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
             ) : policies.length === 0 ? (
               <tr>
                 <td colSpan={3} className="p-4 text-center text-slate-400 italic">
-                  No insurance policies found for this client.
+                  {t("noPolicies")}
                 </td>
               </tr>
             ) : (
@@ -169,19 +172,19 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
                   <td className="p-3 font-semibold text-slate-700">
                     ${p.coverage_amount.toLocaleString()}
                   </td>
-                  <td className="p-3 text-right">
+                  <td className="p-3">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => handleOpenDrawer(p)}
                         className="px-3 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-medium hover:bg-sky-50 hover:text-sky-600 transition-colors"
                       >
-                        Manage Policy &rarr;
+                        {t("managePolicy")} &rarr;
                       </button>
                       <button
                         onClick={() => handleDelete(p.id)}
                         className="text-xs bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-md font-medium transition"
                       >
-                        🗑️ Delete
+                        🗑️ {tCommon("Delete")}
                       </button>
                     </div>
                   </td>
@@ -197,7 +200,7 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-lg font-bold text-slate-900">Create New Policy</h3>
+              <h3 className="text-lg font-bold text-slate-900">{t("createPolicy")}</h3>
               <button
                 onClick={() => setIsCreateOpen(false)}
                 className="text-slate-400 hover:text-slate-600 font-semibold"
@@ -209,7 +212,7 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
             <form onSubmit={handleCreatePolicy} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                  Policy Number
+                  {t("policyNo")}
                 </label>
                 <input
                   type="text"
@@ -223,7 +226,7 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                  Coverage Amount ($)
+                  {t("coverage")} ($)
                 </label>
                 <input
                   type="number"
@@ -242,14 +245,14 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
                   onClick={() => setIsCreateOpen(false)}
                   className="px-4 py-2 bg-slate-100 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-200 transition"
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
                   className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-md text-sm font-medium disabled:opacity-50 transition"
                 >
-                  {creating ? "Creating..." : "Create Policy"}
+                  {creating ? t("creating") : t("createPolicy")}
                 </button>
               </div>
             </form>
@@ -265,10 +268,10 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
             <div className="p-6 border-b flex justify-between items-center bg-slate-50">
               <div>
                 <h2 className="text-xl font-bold text-slate-900 flex items-center gap-3">
-                  🛡️ Policy: {selectedPolicy.policy_number}
+                  🛡️ {t("policyNo")}: {selectedPolicy.policy_number}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Coverage: ${selectedPolicy.coverage_amount.toLocaleString()}
+                  {t("coverage")}: ${selectedPolicy.coverage_amount.toLocaleString()}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -276,7 +279,7 @@ export default function InsurancePolicies({ tenant, clientId }: Props) {
                   onClick={() => handleDelete(selectedPolicy.id)}
                   className="text-xs bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-md font-medium transition"
                 >
-                  🗑️ Delete
+                  🗑️ {tCommon("Delete")}
                 </button>
                 <button
                   onClick={handleCloseDrawer}

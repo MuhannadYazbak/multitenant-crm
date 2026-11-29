@@ -13,6 +13,7 @@ import {
     archiveEntityDocument,
     deleteEntityBilling
 } from "@/app/lib/api";
+import { useTranslations } from "next-intl";
 
 interface TabsSectionProps {
     tenant: string;
@@ -25,6 +26,8 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
     const [items, setItems] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const t = useTranslations("Tabs");
+    const tCommon = useTranslations("Common");
 
     // Form States
     const [authorName, setAuthorName] = useState("");
@@ -184,21 +187,21 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                     onClick={() => setActiveTab("notes")}
                     className={`flex-1 py-3 text-center transition ${activeTab === "notes" ? "bg-white border-b-2 border-sky-500 text-sky-600 font-bold" : "text-slate-600 hover:text-slate-900"}`}
                 >
-                    📝 Notes
+                    {t("notesH2")}
                 </button>
                 <button
                     type="button"
                     onClick={() => setActiveTab("documents")}
                     className={`flex-1 py-3 text-center transition ${activeTab === "documents" ? "bg-white border-b-2 border-sky-500 text-sky-600 font-bold" : "text-slate-600 hover:text-slate-900"}`}
                 >
-                    📁 Documents
+                    {t("documentsH2")}
                 </button>
                 <button
                     type="button"
                     onClick={() => setActiveTab("billing")}
                     className={`flex-1 py-3 text-center transition ${activeTab === "billing" ? "bg-white border-b-2 border-sky-500 text-sky-600 font-bold" : "text-slate-600 hover:text-slate-900"}`}
                 >
-                    💳 Billing Ledger
+                    {t("billingH2")}
                 </button>
             </div>
 
@@ -220,7 +223,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         <input
                                             type="text"
-                                            placeholder="Author Name"
+                                            placeholder={t("author")}
                                             value={authorName}
                                             onChange={(e) => setAuthorName(e.target.value)}
                                             className="p-2 border rounded bg-white"
@@ -231,10 +234,10 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                             onChange={(e) => setNoteType(e.target.value)}
                                             className="p-2 border rounded bg-white"
                                         >
-                                            <option value="General">General</option>
-                                            <option value="Strategy">Strategy</option>
-                                            <option value="Client Contact">Client Contact</option>
-                                            <option value="Court Action">Court Action</option>
+                                            <option value="General">{t("optGeneral")}</option>
+                                            <option value="Strategy">{t("optStrategy")}</option>
+                                            <option value="Client Contact">{t("optContact")}</option>
+                                            <option value="Court Action">{t("optCourt")}</option>
                                         </select>
                                         <label className="flex items-center space-x-2 text-gray-600 font-medium">
                                             <input
@@ -243,11 +246,11 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                                 onChange={(e) => setIsPinned(e.target.checked)}
                                                 className="rounded text-blue-600"
                                             />
-                                            <span>Pin to top</span>
+                                            <span>{t("pinTop")}</span>
                                         </label>
                                     </div>
                                     <textarea
-                                        placeholder="Type note details..."
+                                        placeholder={t("noteDetail")}
                                         value={noteContent}
                                         onChange={(e) => setNoteContent(e.target.value)}
                                         rows={2}
@@ -255,7 +258,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                         required
                                     />
                                     <button type="submit" className="px-3 py-1.5 bg-blue-600 text-white rounded font-medium hover:bg-blue-700">
-                                        Post Note
+                                        {t("postNote")}
                                     </button>
                                 </form>
 
@@ -276,7 +279,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                             <p className="text-gray-700 whitespace-pre-wrap">{note.content}</p>
                                         </div>
                                     ))}
-                                    {items.length === 0 && <p className="text-xs text-gray-400 italic">No notes recorded yet.</p>}
+                                    {items.length === 0 && <p className="text-xs text-gray-400 italic">{t("noNotes")}</p>}
                                 </div>
                             </div>
                         )}
@@ -293,32 +296,32 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                             required
                                         />
                                         <select value={fileCategory} onChange={(e) => setFileCategory(e.target.value)} className="p-1 border rounded bg-white">
-                                            <option value="General">General</option>
-                                            <option value="Contract">Contract</option>
-                                            <option value="Evidence">Evidence</option>
-                                            <option value="Pleading">Pleading</option>
+                                            <option value="General">{t("optGeneral")}</option>
+                                            <option value="Contract">{t("optContract")}</option>
+                                            <option value="Evidence">{t("optEvidence")}</option>
+                                            <option value="Pleading">{t("optPleading")}</option>
                                         </select>
                                         <button type="submit" disabled={!selectedFile} className="px-3 py-1.5 bg-blue-600 text-white rounded font-medium disabled:opacity-50">
-                                            Upload
+                                            {t("upload")}
                                         </button>
                                     </div>
                                 </form>
 
                                 <div className="border rounded-lg overflow-hidden text-xs">
                                     <div className="p-2.5 bg-gray-50 border-b flex justify-between items-center">
-                                        <span className="font-semibold text-gray-500 uppercase">{showArchivedDocs ? 'Archived Documents' : 'Active Documents'} ({items.length})</span>
+                                        <span className="font-semibold text-gray-500 uppercase">{showArchivedDocs ? t("archivedDocuments") : t("activeDocuments")} ({items.length})</span>
                                         <button id='archive/unarchive' onClick={() => setShowArchivedDocs(!showArchivedDocs)} className="text-blue-600 hover:underline font-medium">
-                                            {showArchivedDocs ? 'Show Active' : 'Show Archived'}
+                                            {showArchivedDocs ? t("showActive") : t("showArchived")}
                                         </button>
                                     </div>
                                     <table className="w-full text-left text-gray-600">
                                         <thead className="bg-gray-100 border-b font-semibold">
                                             <tr>
-                                                <th className="p-2">File Name</th>
-                                                <th className="p-2">Category</th>
-                                                <th className="p-2">Size</th>
-                                                <th className="p-2">Uploaded</th>
-                                                <th className="p-2 text-right">Action</th>
+                                                <th className="p-2">{t("fileName")}</th>
+                                                <th className="p-2">{t("category")}</th>
+                                                <th className="p-2">{t("size")}</th>
+                                                <th className="p-2">{t("uploaded")}</th>
+                                                <th className="p-2 text-right">{t("actions")}</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y">
@@ -331,17 +334,17 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                                     <td className="p-2 text-right">
                                                         {!doc.is_archived ? (
                                                             <button onClick={() => handleArchiveDocument(doc.id)} className="bg-amber-50 text-amber-700 hover:bg-amber-100 px-2 py-0.5 rounded font-medium">
-                                                                Archive
+                                                                {t("archive")}
                                                             </button>
                                                         ) : (
-                                                            <span className="text-gray-400 italic">Archived</span>
+                                                            <span className="text-gray-400 italic">{t("archived")}</span>
                                                         )}
                                                     </td>
                                                 </tr>
                                             ))}
                                             {items.length === 0 && (
                                                 <tr>
-                                                    <td colSpan={5} className="p-4 text-center text-gray-400 italic">No documents found.</td>
+                                                    <td colSpan={5} className="p-4 text-center text-gray-400 italic">{t("noDocuments")}</td>
                                                 </tr>
                                             )}
                                         </tbody>
@@ -355,11 +358,11 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                             <div className="space-y-6 text-xs">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                        <p className="text-[10px] text-blue-600 font-semibold uppercase">Total Billed</p>
+                                        <p className="text-[10px] text-blue-600 font-semibold uppercase">{t("totalBilled")}</p>
                                         <p className="text-xl font-bold text-blue-900">${totalBilled.toFixed(2)}</p>
                                     </div>
                                     <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                                        <p className="text-[10px] text-emerald-600 font-semibold uppercase">Collected Revenue</p>
+                                        <p className="text-[10px] text-emerald-600 font-semibold uppercase">{t("collectedRevenue")}</p>
                                         <p className="text-xl font-bold text-emerald-900">${totalPaid.toFixed(2)}</p>
                                     </div>
                                 </div>
@@ -368,7 +371,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                                         <input
                                             type="text"
-                                            placeholder="Service description"
+                                            placeholder={t("serviceDescription")}
                                             value={billingDesc}
                                             onChange={(e) => setBillingDesc(e.target.value)}
                                             className="sm:col-span-2 p-1.5 border rounded bg-white"
@@ -377,7 +380,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                         <input
                                             type="number"
                                             step="0.1"
-                                            placeholder="Hours"
+                                            placeholder={t("hours")}
                                             value={billingHours}
                                             onChange={(e) => setBillingHours(e.target.value)}
                                             className="p-1.5 border rounded bg-white"
@@ -385,7 +388,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                         />
                                         <input
                                             type="number"
-                                            placeholder="Hourly Rate ($)"
+                                            placeholder={t("hourRate")}
                                             value={billingRate}
                                             onChange={(e) => setBillingRate(e.target.value)}
                                             className="p-1.5 border rounded bg-white"
@@ -395,10 +398,10 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                     <div className="flex justify-between items-center">
                                         <label className="flex items-center space-x-2 text-gray-600">
                                             <input type="checkbox" checked={isPaid} onChange={(e) => setIsPaid(e.target.checked)} className="rounded text-emerald-600" />
-                                            <span>Mark as Paid immediately</span>
+                                            <span>{t("immediate")}</span>
                                         </label>
                                         <button type="submit" className="px-3 py-1.5 bg-blue-600 text-white rounded font-medium hover:bg-blue-700">
-                                            Log Time
+                                            {t("logTime")}
                                         </button>
                                     </div>
                                 </form>
@@ -407,12 +410,12 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                     <table className="w-full text-left text-gray-600">
                                         <thead className="bg-gray-100 border-b font-semibold">
                                             <tr>
-                                                <th className="p-2">Description</th>
-                                                <th className="p-2">Hours</th>
-                                                <th className="p-2">Rate</th>
-                                                <th className="p-2">Total</th>
-                                                <th className="p-2">Status</th>
-                                                <th className="p-2 text-right">Delete</th>
+                                                <th className="p-2">{t("description")}</th>
+                                                <th className="p-2">{t("hours")}</th>
+                                                <th className="p-2">{t("rate")}</th>
+                                                <th className="p-2">{t("total")}</th>
+                                                <th className="p-2">{t("status")}</th>
+                                                <th className="p-2 text-right">{tCommon("Delete")}</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y">
@@ -434,7 +437,7 @@ export default function TabsSection({ tenant, entityType, entityId }: TabsSectio
                                             ))}
                                             {items.length === 0 && (
                                                 <tr>
-                                                    <td colSpan={6} className="p-4 text-center text-gray-400 italic">No billing records logged.</td>
+                                                    <td colSpan={6} className="p-4 text-center text-gray-400 italic">{t("noBilling")}</td>
                                                 </tr>
                                             )}
                                         </tbody>

@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface SubscribeButtonProps {
   tenantId: string;
@@ -19,6 +20,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   const [loading, setLoading] = useState(false);
   const STRIPE_SERVICE_URL = process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL || "https://paymentsmicroservice.onrender.com";
   const isPro = subscriptionStatus === 'ACTIVE';
+  const t = useTranslations("Clients");
 
   const handleSubscribe = async () => {
     setLoading(true);
@@ -86,7 +88,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
         cursor: loading ? 'not-allowed' : 'pointer',
       }}
     >
-      {loading ? 'Opening Checkout...' : 'Upgrade to Pro'}
+      {loading ? 'Opening Checkout...' : t("upgrade")}
     </button>
   );
 };
