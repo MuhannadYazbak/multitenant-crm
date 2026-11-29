@@ -110,7 +110,7 @@ export class LegalClientPage extends BaseClientPage {
             { timeout: 10000 }
         );
 
-        await evidenceForm.getByRole('button', { name: 'Add Evidence', exact: true }).click();
+        await evidenceForm.getByRole('button', { name: '+ Add New Evidence', exact: true }).click();
         await responsePromise;
         await this.page.waitForLoadState('networkidle');
     }
@@ -141,7 +141,7 @@ export class LegalClientPage extends BaseClientPage {
             { timeout: 10000 }
         );
 
-        await modal.getByRole('button', { name: 'Add Witness', exact: true }).click();
+        await modal.getByRole('button', { name: '+ Add New Witness', exact: true }).click();
         await responsePromise;
         await this.page.waitForLoadState('networkidle');
     }

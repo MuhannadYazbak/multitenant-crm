@@ -37,7 +37,7 @@ export class ClientDetailPage {
     this.editAddressInput = page.locator('form input[type="text"]').nth(2);
     this.newFieldKeyInput = page.getByPlaceholder("Field Name");
     this.newFieldValueInput = page.getByPlaceholder("Value");
-    this.addCustomFieldButton = page.getByRole("button", { name: "+Add" });
+    this.addCustomFieldButton = page.getByRole("button", { name: "+ Add Field" });
     this.saveChangesButton = page.getByRole("button", { name: /Save Changes|Saving.../i });
   }
 

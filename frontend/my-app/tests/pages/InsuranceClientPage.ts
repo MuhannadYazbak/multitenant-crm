@@ -91,7 +91,8 @@ export class InsuranceClientPage extends BaseClientPage {
             await vehiclesTab.click();
         }
 
-        const addVehicleBtn = this.page.getByRole('button', { name: /add vehicle|\+ vehicle/i });
+        //const addVehicleBtn = this.page.getByRole('button', { name: /add vehicle|\+ vehicle/i });
+        const addVehicleBtn = this.page.getByRole('button', {name: "+ Add New Vehicle"})
         await addVehicleBtn.waitFor({ state: 'visible', timeout: 5000 });
         await addVehicleBtn.click();
 
@@ -103,7 +104,7 @@ export class InsuranceClientPage extends BaseClientPage {
         await modal.getByLabel('Year').or(modal.getByPlaceholder(/2017/i)).fill(String(year));
         await modal.getByLabel('Plate Number').or(modal.getByPlaceholder(/1122233/i)).fill(plateNo);
 
-        const submitBtn = modal.getByRole('button', { name: 'Add Vehicle', exact: true });
+        const submitBtn = modal.getByRole('button', { name: '+ Add New Vehicle', exact: true });
         await submitBtn.click();
         await modal.waitFor({ state: 'detached', timeout: 5000 });
         await this.page.waitForLoadState('networkidle');
@@ -115,7 +116,8 @@ export class InsuranceClientPage extends BaseClientPage {
             await propertiesTab.click();
         }
 
-        const addPropertyBtn = this.page.getByRole('button', { name: /Add Property|\+ property/i });
+        //const addPropertyBtn = this.page.getByRole('button', { name: /Add Property|\+ property/i });
+        const addPropertyBtn = this.page.getByRole('button', {name: "+ Add New Property"});
         await addPropertyBtn.waitFor({ state: 'visible', timeout: 5000 });
         await addPropertyBtn.click();
 
