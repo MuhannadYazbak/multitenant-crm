@@ -2,6 +2,7 @@
 import { test, expect } from "@playwright/test";
 import { AdminLoginPage } from "../pages/AdminLoginPage";
 import { AdminDashboardPage } from "../pages/AdminDashboardPage";
+import { useLocale } from "../helpers/locale";
 
 test.describe("Admin System Lifecycle Suite", () => {
   let adminLogin: AdminLoginPage;
@@ -16,7 +17,7 @@ test.describe("Admin System Lifecycle Suite", () => {
   test.beforeAll(async ({ request }) => {
     // 1. Authenticate as superadmin to get a token
     const loginRes = await request.post("http://localhost:8000/api/admin/login", {
-      data: { email: "superadmin@example.com", password: "your_superadmin_password" } // update credentials as per your test setup
+      data: { email: "admin@example.com", password: "Admin123456!" }
     });
 
     // Alternatively, if you seed a known token or use API helper:
@@ -26,6 +27,7 @@ test.describe("Admin System Lifecycle Suite", () => {
 
   test.beforeEach(async ({ page, context }) => {
     await context.clearCookies();
+    await useLocale(page, "en");
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     adminLogin = new AdminLoginPage(page);

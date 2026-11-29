@@ -3,6 +3,7 @@ import { LegalClientPage } from '../pages/LegalClientPage';
 import { TenantLoginPage } from '../pages/TenantLoginPage';
 import path from 'path';
 import fs from 'fs';
+import { useLocale } from '../helpers/locale';
 
 test.describe('Legal Module - Case, Evidence, Witness & Lifecycle', () => {
     const testTenant = 'company-c';
@@ -23,6 +24,7 @@ test.describe('Legal Module - Case, Evidence, Witness & Lifecycle', () => {
         tenantLogin = new TenantLoginPage(page);
 
         // 1. Log in as Tenant Manager
+        await useLocale(page, "en");
         await tenantLogin.goto();
         await page.evaluate(() => localStorage.clear());
         await tenantLogin.login("manager@legal.com", "my@1234");

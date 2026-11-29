@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { TenantLoginPage } from "../pages/TenantLoginPage";
 import { TenantDashboardPage } from "../pages/TenantDashboardPage";
 import { ClientDetailPage } from "../pages/ClientDetailPage";
+import { useLocale } from "../helpers/locale";
 
 test.describe("Tenant CRM Full End-to-End Suite", () => {
   let tenantLogin: TenantLoginPage;
@@ -10,6 +11,7 @@ test.describe("Tenant CRM Full End-to-End Suite", () => {
 
   test.beforeEach(async ({ page, context }) => {
     await context.clearCookies();
+    await useLocale(page, "en");
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     tenantLogin = new TenantLoginPage(page);

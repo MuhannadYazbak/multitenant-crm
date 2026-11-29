@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { GeneralClientPage } from '../pages/GeneralClientPage';
 import { TenantLoginPage } from '../pages/TenantLoginPage';
+import { useLocale } from '../helpers/locale';
 
 test.describe('General Tenant - Direct Tabs Lifecycle', () => {
     const testTenant = 'yazbak';
@@ -13,6 +14,7 @@ test.describe('General Tenant - Direct Tabs Lifecycle', () => {
         tenantLogin = new TenantLoginPage(page);
 
         // 1. Log in as Tenant Manager
+        await useLocale(page, "en");
         await tenantLogin.goto();
         await page.evaluate(() => {localStorage.clear(); sessionStorage.clear()});
         await tenantLogin.login("manager@yazbak.com", "my@1234");

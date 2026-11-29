@@ -3,6 +3,7 @@ import { InsuranceClientPage } from '../pages/InsuranceClientPage';
 import { TenantLoginPage } from '../pages/TenantLoginPage';
 import path from 'path';
 import fs from 'fs'
+import { useLocale } from '../helpers/locale';
 
 test.describe('Insurance Module - Policy, Vehicle, Property Lifecycle', () => {
     const testTenant = 'company-a';
@@ -20,6 +21,7 @@ test.describe('Insurance Module - Policy, Vehicle, Property Lifecycle', () => {
         tenantLogin = new TenantLoginPage(page);
 
         // 1. Log in as Tenant Manager
+        await useLocale(page, "en");
         await tenantLogin.goto();
         await page.evaluate(() => localStorage.clear());
         await tenantLogin.login("manager@insurance.com", "my@1234");
