@@ -28,14 +28,25 @@ export class AdminDashboardPage {
     await this.addTenantButton.click();
   }
 
+  // async provisionTenant(name: string, pass: string, type: "general" | "insurance" | "legal") {
+  //   await this.openProvisionModal();
+  //   await this.companyNameInput.fill(name);
+  //   await this.passwordInput.fill(pass);
+  //   await this.tenantTypeSelect.selectOption(type);
+
+  //   await this.modalCreateButton.click();
+  //   // Wait for modal to close and table to update
+  //   await expect(this.modalCreateButton).not.toBeVisible({ timeout: 10000 });
+  // }
+
   async provisionTenant(name: string, pass: string, type: "general" | "insurance" | "legal") {
     await this.openProvisionModal();
     await this.companyNameInput.fill(name);
     await this.passwordInput.fill(pass);
     await this.tenantTypeSelect.selectOption(type);
-    
+
     await this.modalCreateButton.click();
-    // Wait for modal to close and table to update
+    await expect(this.page.getByText(/Failed to provision tenant/i)).toHaveCount(0);
     await expect(this.modalCreateButton).not.toBeVisible({ timeout: 10000 });
   }
 

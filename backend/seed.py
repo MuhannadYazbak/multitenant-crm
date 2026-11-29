@@ -92,6 +92,30 @@ def reset_and_seed():
             conn.commit()
         except Exception:
             pass
+        
+    print("🔄 Synchronizing PostgreSQL sequences with current MAX(id)...")
+    with engine.connect() as conn:
+        trans = conn.begin()
+        try:
+            seq_result = conn.execute(text("""
+                SELECT table_schema, table_name, column_name
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND column_default LIKE 'nextval(%'
+            """))
+            for schema_name, table_name, col_name in seq_result.fetchall():
+                conn.execute(text(f"""
+                    SELECT setval(
+                        pg_get_serial_sequence('{schema_name}.{table_name}', '{col_name}'),
+                        COALESCE((SELECT MAX({col_name}) FROM {schema_name}.{table_name}), 1),
+                        true
+                    );
+                """))
+            trans.commit()
+            print("✅ Sequences synchronized successfully.")
+        except Exception as e:
+            trans.rollback()
+            print(f"⚠️ Sequence sync encountered an error: {e}")
 
     print(f"\n✅ Seeding complete! Successfully ran {inserted_count} statements ({error_count} skipped/errored).")
 
