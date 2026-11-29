@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { AppLocale } from "@/i18n/routing";
+import { Analytics } from "@vercel/analytics/next"
 
 
 const LOCALE_OPTIONS: { value: AppLocale; label: string }[] = [
@@ -21,6 +22,8 @@ export default function LanguageSwitcher() {
   };
 
   return (
+    <div>
+      <Analytics />
     <div
       role="group"
       aria-label="Language selector"
@@ -43,6 +46,7 @@ export default function LanguageSwitcher() {
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
