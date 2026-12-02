@@ -36,7 +36,7 @@ def verify_internal_or_billing_user(
 
     # Otherwise fall back to standard user + permission check
     user = get_current_user(request=request, credentials=credentials, db=db)
-    if not require_permission("tenants:billing"):
+    if not Depends(require_permission("billing:write")):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Missing 'tenants:billing' permission",
