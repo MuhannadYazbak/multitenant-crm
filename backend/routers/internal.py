@@ -50,7 +50,7 @@ def activate_subscription(
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = None | Depends(require_permission("billing:write"))
+    current_user: User | None = Depends(require_permission("billing:write"))
 ):
     """
     Activates or updates a tenant's subscription plan.
