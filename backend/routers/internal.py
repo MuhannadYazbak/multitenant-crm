@@ -28,18 +28,19 @@ def verify_internal_or_billing_user(
 
     if expected_key and provided_key and hmac.compare_digest(provided_key, expected_key):
         return None  # Authenticated via internal service key
+
     if credentials is None or not credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not Authenticated",
         )
 
-    # Otherwise fall back to standard user + permission check
     user = get_current_user(request=request, credentials=credentials, db=db)
-    if not Depends(require_permission("billing:write")):
+    user_perms = getattr(user, "permissions", None) or []
+    if "billing:write" not in user_perms and getattr(user, "role", None) != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Missing 'tenants:billing' permission",
+            detail="Missing 'billing:write' permission",
         )
     return user
 
@@ -50,7 +51,7 @@ def activate_subscription(
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(require_permission("billing:write"))
+    current_user: User | None = Depends(verify_internal_or_billing_user)
 ):
     """
     Activates or updates a tenant's subscription plan.
@@ -148,8 +149,8 @@ def deactivate_subscription(
         action="TENANT_SUBSCRIPTION_DEACTIVATED",
         resource="tenant_accounts",
         tenant_id=tenant.id,
-        user_id=current_user.id,
-        user_email=current_user.email,
+        user_id=current_user.id if current_user else None,
+        user_email=current_user.email if current_user else "system: payments-microservice",
         details={"tenant_id": tenant.id, "new_status": status_to_set},
         request=request
     )
