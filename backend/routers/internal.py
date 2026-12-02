@@ -8,8 +8,40 @@ from database import get_db
 from models import TenantAccount, User
 from rbac import require_permission
 from audit import log_activity
+import hmac
+import os
+from fastapi import Depends, HTTPException, Request, status, Header
+from auth_utils import get_current_user, get_db_for_tenant
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 router = APIRouter(prefix="/api/internal", tags=["Internal"])
+
+optional_bearer = HTTPBearer(auto_error=False)
+
+def verify_internal_or_billing_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(optional_bearer),
+    db: Session = Depends(get_db_for_tenant),
+):
+    expected_key = os.getenv("INTERNAL_API_KEY")
+    provided_key = request.headers.get("x-internal-api-key")
+
+    if expected_key and provided_key and hmac.compare_digest(provided_key, expected_key):
+        return None  # Authenticated via internal service key
+    if credentials is None or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not Authenticated",
+        )
+
+    # Otherwise fall back to standard user + permission check
+    user = get_current_user(request=request, credentials=credentials, db=db)
+    if not require_permission("tenants:billing"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing 'tenants:billing' permission",
+        )
+    return user
 
 
 @router.post("/tenants/{tenant_identifier}/activate-subscription")
@@ -18,7 +50,7 @@ def activate_subscription(
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("tenants:billing"))
+    current_user: User = None | Depends(require_permission("tenants:billing"))
 ):
     """
     Activates or updates a tenant's subscription plan.
