@@ -24,7 +24,7 @@ def verify_internal_or_billing_user(
     db: Session = Depends(get_db_for_tenant),
 ):
     expected_key = os.getenv("INTERNAL_API_KEY")
-    provided_key = request.headers.get("x-internal-api-key")
+    provided_key = request.headers.get("X-Internal-Api-Key")
 
     if expected_key and provided_key and hmac.compare_digest(provided_key, expected_key):
         return None  # Authenticated via internal service key
@@ -50,7 +50,7 @@ def activate_subscription(
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = None | Depends(require_permission("tenants:billing"))
+    current_user: User = None | Depends(require_permission("billing:write"))
 ):
     """
     Activates or updates a tenant's subscription plan.
