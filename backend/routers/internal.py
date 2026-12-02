@@ -91,8 +91,8 @@ def activate_subscription(
         action="TENANT_SUBSCRIPTION_ACTIVATED",
         resource="tenant_accounts",
         tenant_id=tenant.id,
-        user_id=current_user.id,
-        user_email=current_user.email,
+        user_id=current_user.id if current_user else None,
+        user_email=current_user.email if current_user else "systems: payments-microservice",
         details={
             "tenant_id": tenant.id,
             "stripe_customer_id": cust_id,
