@@ -46,7 +46,10 @@
     "deleteFailed": "Could not delete client. Please try again.",
     "clientProfile": "Client Profile",
     "editClient": "Edit Client",
-    "additional": "Additional Fields"
+    "additional": "Additional Fields",
+    "proActive": "PRO PLAN ACTIVE",
+    "renews": "Renews",
+    "openCheck": "Opening Checkout ..."
   },
   "AuditLogs": {
     "title": "Activity Audit Logs",

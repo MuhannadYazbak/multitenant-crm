@@ -7,7 +7,7 @@ import { Client } from "../../types/client";
 import { fetchAllClients, createClient, deleteClient } from "@/app/lib/api";
 import Navbar from "@/app/components/Navbar";
 import DashboardStatsWidget from "@/app/components/DashBoardStats";
-import SubsribeButton from "@/app/components/SubsriptionBtn";
+import SubsribeButton from "@/app/components/SubscriptionBtn";
 import { useTranslations } from "next-intl";
 
 export default function Home() {
@@ -22,6 +22,8 @@ export default function Home() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isAddClientOpen, setIsAddClientOpen] = useState(false);
     const [isManager, setIsManager] = useState(false);
+    const [subscriptionStatus, setSubscriptionStatus] = useState<string | undefined>(undefined);
+    const [currentPeriodEnd, setCurrentPeriodEnd] = useState<string | undefined>(undefined);
 
     const router = useRouter();
     const params = useParams();
@@ -31,6 +33,25 @@ export default function Home() {
     const t = useTranslations("Clients");
 
     useEffect(() => {
+        const API_BASE = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_API_URL || "";
+
+        if (API_BASE) {
+            fetch(`${API_BASE}/api/tenants/${encodeURIComponent(tenant)}`, {
+                headers: { "X-Tenant": tenant },
+                cache: "no-store",
+            })
+                .then((res) => (res.ok ? res.json() : null))
+                .then((tenantData) => {
+                    if (!tenantData) return;
+                    if (tenantData.subscription_status) {
+                        setSubscriptionStatus(tenantData.subscription_status);
+                    }
+                    if (tenantData.current_period_end) {
+                        setCurrentPeriodEnd(tenantData.current_period_end);
+                    }
+                })
+                .catch((err) => console.error("Failed to fetch tenant subscription status:", err));
+        }
         // Check user role from localStorage
         const rawUserData = localStorage.getItem("user_data");
         if (rawUserData) {
@@ -143,7 +164,9 @@ export default function Home() {
                     <DashboardStatsWidget tenant={tenant} />
                 </div>
                 <div className="px-3 sm:px-6 py-2">
-                    <SubsribeButton tenantId={tenant} priceId={STRIPE_PRO_PRICE_ID} subscriptionStatus="" currentPeriodEnd="" />
+                    {isManager &&(
+                    <SubsribeButton tenantId={tenant} priceId={STRIPE_PRO_PRICE_ID} subscription_status={subscriptionStatus} currentPeriodEnd={currentPeriodEnd} />)}
+                    {/* <button className="bg-sky-200 hover:bg-sky-400 shadow-s">Upgrade to Pro</button> */}
                 </div>
             </div>
 
@@ -168,7 +191,7 @@ export default function Home() {
                                 : "bg-blue-600 text-white hover:bg-blue-700"
                                 }`}
                         >
-                            {isAddClientOpen ? "X "+tCommon("close") : "➕ "+ t("addClient")}
+                            {isAddClientOpen ? "X " + tCommon("close") : "➕ " + t("addClient")}
                         </button>
 
                         {/* Manager Only Button */}

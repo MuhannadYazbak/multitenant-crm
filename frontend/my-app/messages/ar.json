@@ -46,7 +46,10 @@
     "deleteFailed": "تعذر حذف العميل. يرجى المحاولة مرة أخرى.",
     "clientProfile": "واجهة العميل",
     "editClient": "تعديل العميل",
-    "additional": "حقول اضافية"
+    "additional": "حقول اضافية",
+    "proActive": "النسخة الاحترافية فعالة",
+    "renews": "التجديد",
+    "openCheck": "يتم فتح الدفع ..."
   },
   "AuditLogs": {
     "title": "سجل تدقيق النشاطات",

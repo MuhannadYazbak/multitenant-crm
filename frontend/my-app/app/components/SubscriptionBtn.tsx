@@ -1,26 +1,66 @@
 // components/SubscribeButton.tsx
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 interface SubscribeButtonProps {
   tenantId: string;
   priceId: string;
-  subscriptionStatus?: string;
-  currentPeriodEnd?: string;
+  subscription_status: string;
+  currentPeriodEnd: string;
+  crmApiUrl?: string;
 }
 
 export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   tenantId,
   priceId = 'price_1U3CjSFReYuSySfNQ5U1EQUV',
-  subscriptionStatus = 'INACTIVE',
+  subscription_status = 'INACTIVE',
   currentPeriodEnd,
+  crmApiUrl = process.env.NEXT_PUBLIC_CRM_API_URL || '',
 }) => {
   const [loading, setLoading] = useState(false);
-  const STRIPE_SERVICE_URL = process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL || "https://paymentsmicroservice.onrender.com";
-  const isPro = subscriptionStatus === 'ACTIVE';
-  const t = useTranslations("Clients");
+  const [status, setStatus] = useState(subscription_status);
+  const [periodEnd, setPeriodEnd] = useState(currentPeriodEnd);
+
+  const STRIPE_SERVICE_URL =
+    process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL ||
+    'https://paymentsmicroservice.onrender.com';
+  const isPro = status?.toUpperCase() === 'ACTIVE';
+  const t = useTranslations('Clients');
+
+  useEffect(() => {
+    setStatus(subscription_status);
+  }, [subscription_status]);
+
+  useEffect(() => {
+    setPeriodEnd(currentPeriodEnd);
+  }, [currentPeriodEnd]);
+
+  useEffect(() => {
+    if (!crmApiUrl || !tenantId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${crmApiUrl}/api/tenants/${tenantId}`, {
+          headers: { 'X-Tenant': tenantId },
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.subscription_status) setStatus(data.subscription_status);
+        if (data.current_period_end) setPeriodEnd(data.current_period_end);
+      } catch (err) {
+        console.error('Failed to load tenant subscription status:', err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [crmApiUrl, tenantId]);
 
   const handleSubscribe = async () => {
     setLoading(true);
@@ -41,6 +81,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
       const data = await response.json();
       if (data.checkout_url) {
         window.location.href = data.checkout_url;
+        //subscriptionStatus
       }
     } catch (err) {
       console.error('Checkout error:', err);
@@ -50,7 +91,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   };
 
   // If the tenant is already active, render a badge or portal button instead of "Subscribe"
-  if (isPro) {
+  if ((new Date(currentPeriodEnd) >= new Date()) && isPro) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <span style={{ 
@@ -62,11 +103,11 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
           fontWeight: 'bold',
           border: '1px solid #38b2ac' 
         }}>
-          ✨ PRO PLAN ACTIVE
+          ✨ {t("proActive")}
         </span>
         {currentPeriodEnd && (
           <span style={{ fontSize: '12px', color: '#666' }}>
-            Renews: {new Date(currentPeriodEnd).toLocaleDateString()}
+            {t("renews")}: {new Date(currentPeriodEnd).toLocaleDateString()}
           </span>
         )}
       </div>
@@ -88,7 +129,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
         cursor: loading ? 'not-allowed' : 'pointer',
       }}
     >
-      {loading ? 'Opening Checkout...' : t("upgrade")}
+      {loading ? t("openCheck") : t("upgrade")}
     </button>
   );
 };

@@ -46,7 +46,10 @@
     "deleteFailed": "לא ניתן למחוק את הלקוח. נסה שוב.",
     "clientProfile": "פרופיל לקוח",
     "editClient": "עריכת לקוח",
-    "additional": "שדות נוספים"
+    "additional": "שדות נוספים",
+    "proActive": "תוכנית פרו מופעלת",
+    "renews": "חידושים",
+    "openCheck": "פותח תשלום ..."
   },
   "AuditLogs": {
     "title": "יומני ביקורת פעילות",
