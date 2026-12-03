@@ -22,8 +22,8 @@ export default function Home() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isAddClientOpen, setIsAddClientOpen] = useState(false);
     const [isManager, setIsManager] = useState(false);
-    const [subscriptionStatus, setSubscriptionStatus] = useState<string | undefined>(undefined);
-    const [currentPeriodEnd, setCurrentPeriodEnd] = useState<string | undefined>(undefined);
+    const [subscriptionStatus, setSubscriptionStatus] = useState<string>("");
+    const [currentPeriodEnd, setCurrentPeriodEnd] = useState<string>("");
 
     const router = useRouter();
     const params = useParams();
@@ -166,7 +166,6 @@ export default function Home() {
                 <div className="px-3 sm:px-6 py-2">
                     {isManager &&(
                     <SubsribeButton tenantId={tenant} priceId={STRIPE_PRO_PRICE_ID} subscription_status={subscriptionStatus} currentPeriodEnd={currentPeriodEnd} />)}
-                    {/* <button className="bg-sky-200 hover:bg-sky-400 shadow-s">Upgrade to Pro</button> */}
                 </div>
             </div>
 
