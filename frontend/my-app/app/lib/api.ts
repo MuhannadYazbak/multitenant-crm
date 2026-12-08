@@ -8,9 +8,49 @@ import { PropertyData, PropertyResponse } from "@/app/types/property";
 import { EvidenceData, EvidenceResponse } from "../types/evidence";
 import { WitnessData, WitnessResponse } from "../types/witness";
 import { AuditLog } from "../types/auth";
+import { useLocale } from "@/tests/helpers/locale";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const STRIPE_SERVICE_URL = process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL || "https://paymentsmicroservice.onrender.com";
+const SUPPORTED_LOCALES = ["en", "he", "ar"] as const;
+type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+
+function getActiveLocale(): SupportedLocale {
+  if (typeof window === "undefined") return "en";
+
+  const stored = (localStorage.getItem("locale") || localStorage.getItem("NEXT_LOCALE") || "").toLowerCase();
+  if (SUPPORTED_LOCALES.includes(stored as SupportedLocale)) {
+    return stored as SupportedLocale;
+  }
+
+  // Fallback: check leading /he or /ar segment in URL if present (e.g. /he/tenant/mypage)
+  const firstSegment = window.location.pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+  if (firstSegment && SUPPORTED_LOCALES.includes(firstSegment as SupportedLocale)) {
+    return firstSegment as SupportedLocale;
+  }
+
+  return "en";
+}
+
+function extractErrorMessage(errorData: any, fallback: string): string {
+  const detail = errorData?.detail;
+  if (typeof detail === "string" && detail.trim()) {
+    return detail;
+  }
+  if (detail && typeof detail === "object") {
+    if (typeof detail.message === "string" && detail.message.trim()) {
+      return detail.message;
+    }
+    if (typeof detail.code === "string" && detail.code.trim()) {
+      return detail.code;
+    }
+    return JSON.stringify(detail);
+  }
+  if (typeof errorData?.message === "string" && errorData.message.trim()) {
+    return errorData.message;
+  }
+  return fallback;
+}
 
 /**
  * Universal fetch wrapper injecting Bearer token, tenant header, and handling 401/403 responses.
@@ -27,11 +67,14 @@ export async function apiFetch<T = any>(
       : null;
 
   const isFormData = options.body instanceof FormData;
-
+  const locale = getActiveLocale();
   const headers: Record<string, string> = {
     ...(!isFormData ? { "Content-Type": "application/json" } : {}),
+    "Accept-Language": locale,
+    "X-Lang": locale,
     ...(options.headers as Record<string, string>),
   };
+  
 
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
@@ -62,25 +105,24 @@ export async function apiFetch<T = any>(
       throw new Error("Session expired. Please log in again.");
     }
 
-    // For login failures, parse the actual backend error message (e.g. "Invalid credentials")
     const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.detail || "Invalid credentials.");
+    throw new Error(extractErrorMessage(errorData, "INVALID_CREDENTIALS"));
   }
 
   // Handle RBAC / Tenant Access Forbidden
   if (response.status === 403) {
     const errorData = await response.json().catch(() => ({}));
     throw new Error(
-      errorData.detail || "Forbidden: You lack permission to perform this action."
+      extractErrorMessage(errorData, "Forbidden: You lack permission to perform this action.")
     );
   }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
-    const message =
-      typeof errorData?.detail === "object"
-        ? JSON.stringify(errorData.detail)
-        : errorData?.detail || `API request failed with status ${response.status}`;
+    const message = extractErrorMessage(
+      errorData,
+      `API request failed with status ${response.status}`
+    );
     throw new Error(message);
   }
 

@@ -1,7 +1,7 @@
 import os
 import resend
 from typing import List, Set, Any, Optional
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status,Request, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
 from datetime import datetime,timezone
@@ -16,6 +16,7 @@ from auth_utils import (
 )
 from models import User, UserRole, Role, TenantAccount
 from subscription_helper import sync_tenant_expiration
+from i18n import raise_i18n_http_error
 
 router = APIRouter(prefix="/auth", tags=["Auth & Security"])
 
@@ -97,29 +98,43 @@ def get_user_roles_and_permissions(user: User) -> tuple[List[dict], List[str]]:
 # --- Endpoints ---
 
 @router.post("/login", response_model=UserAuthToken)
-def login(payload: LoginPayload, db: Session = Depends(get_db)):
+def login(request: Request, payload: LoginPayload, db: Session = Depends(get_db)):
     """Authenticates tenant user credentials and returns JWT token with tenant & user metadata."""
     # 1. Fetch user by email
     user = db.query(User).filter(User.email == payload.email).first()
     if not user or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
+        raise_i18n_http_error(request, status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS")
+        # raise HTTPException(
+        #     status_code=status.HTTP_401_UNAUTHORIZED,
+        #     detail = raise_i18n_error(request, status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS")
+        #     #detail="Invalid email or password"
+        # )
 
     if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User account is deactivated"
-        )
+        raise_i18n_http_error(request, status.HTTP_403_FORBIDDEN, "USER_INACTIVE")
+        # raise HTTPException(
+        #     status_code=status.HTTP_403_FORBIDDEN,
+        #     detail="User account is deactivated"
+        # )
 
     # 2. Fetch associated tenant account
     tenant = db.query(TenantAccount).filter(TenantAccount.id == user.tenant_id).first()
-    if not tenant or tenant.status != "active" or tenant.subscription_status != "ACTIVE":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Tenant workspace is inactive or suspended"
-        )
+    if not tenant or tenant.status != "active":
+        raise_i18n_http_error(request, status.HTTP_403_FORBIDDEN, "TENANT_INACTIVE")
+        # raise HTTPException(
+        #     status_code=status.HTTP_403_FORBIDDEN,
+        #     detail="Tenant workspace is inactive or suspended"
+        # )
+    roles, permissions = get_user_roles_and_permissions(user)
+    role_names = {r["name"].strip().lower() for r in roles}
+    is_manager_or_admin = bool(role_names & {"manager", "admin"})
+
+    if tenant.subscription_status != "ACTIVE" and not is_manager_or_admin:
+        raise_i18n_http_error(request, status.HTTP_403_FORBIDDEN, "SUBSCRIPTION_EXPIRED")
+        # raise HTTPException(
+        #     status_code=status.HTTP_403_FORBIDDEN,
+        #     detail="Tenant subscription is inactive or expired. Please contact your manager.",
+        # )
     tenant = sync_tenant_expiration(db, tenant)
     user.last_active = datetime.now(timezone.utc)
     db.commit()
