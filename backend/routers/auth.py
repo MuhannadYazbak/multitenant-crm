@@ -115,7 +115,7 @@ def login(payload: LoginPayload, db: Session = Depends(get_db)):
 
     # 2. Fetch associated tenant account
     tenant = db.query(TenantAccount).filter(TenantAccount.id == user.tenant_id).first()
-    if not tenant or tenant.status != "active":
+    if not tenant or tenant.status != "active" or tenant.subscription_status != "ACTIVE":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tenant workspace is inactive or suspended"
