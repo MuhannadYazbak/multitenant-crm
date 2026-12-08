@@ -15,6 +15,7 @@ from auth_utils import (
     get_current_user
 )
 from models import User, UserRole, Role, TenantAccount
+from subscription_helper import sync_tenant_expiration
 
 router = APIRouter(prefix="/auth", tags=["Auth & Security"])
 
@@ -119,6 +120,7 @@ def login(payload: LoginPayload, db: Session = Depends(get_db)):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tenant workspace is inactive or suspended"
         )
+    tenant = sync_tenant_expiration(db, tenant)
     user.last_active = datetime.now(timezone.utc)
     db.commit()
     db.refresh(user)
