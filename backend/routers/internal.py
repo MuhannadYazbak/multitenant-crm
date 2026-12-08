@@ -67,8 +67,8 @@ def activate_subscription(
     if not tenant:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Tenant '{tenant_identifier}' not found")
 
-    cust_id = payload.get("customer_id") or payload.get("customer")
-    sub_id = payload.get("subscription_id") or payload.get("subscription")
+    cust_id = payload.get("customer_id") or payload.get("customer") or tenant.stripe_customer_id
+    sub_id = payload.get("subscription_id") or payload.get("subscription") or tenant.stripe_subscription_id
 
     period_end = payload.get("period_end")
     if period_end and isinstance(period_end, (int, float)):
@@ -113,17 +113,62 @@ def activate_subscription(
     }
 
 
+# @router.post("/tenants/{tenant_identifier}/deactivate-subscription")
+# def deactivate_subscription(
+#     tenant_identifier: str,
+#     payload: dict,
+#     request: Request,
+#     db: Session = Depends(get_db),
+#     current_user: User | None = Depends(verify_internal_or_billing_user)
+# ):
+#     """
+#     Deactivates a tenant's subscription.
+#     Requires 'tenants:billing' permission.
+#     """
+#     if tenant_identifier.isdigit():
+#         tenant = db.query(TenantAccount).filter(TenantAccount.id == int(tenant_identifier)).first()
+#     else:
+#         tenant = db.query(TenantAccount).filter(
+#             func.lower(TenantAccount.company_name) == tenant_identifier.lower()
+#         ).first()
+
+#     if not tenant:
+#         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Tenant '{tenant_identifier}' not found")
+
+#     status_to_set = payload.get("status", "PAST_DUE")
+
+#     db.query(TenantAccount).filter(TenantAccount.id == tenant.id).update(
+#         {
+#             TenantAccount.subscription_status: status_to_set,
+#         },
+#         synchronize_session="fetch"
+#     )
+
+#     log_activity(
+#         db=db,
+#         action="TENANT_SUBSCRIPTION_DEACTIVATED",
+#         resource="tenant_accounts",
+#         tenant_id=tenant.id,
+#         user_id=current_user.id if current_user else None,
+#         user_email=current_user.email if current_user else "system: payments-microservice",
+#         details={"tenant_id": tenant.id, "new_status": status_to_set},
+#         request=request
+#     )
+
+#     db.commit()
+
+#     return {"status": "success", "tenant_id": tenant.id, "subscription_status": status_to_set}
+
 @router.post("/tenants/{tenant_identifier}/deactivate-subscription")
 def deactivate_subscription(
     tenant_identifier: str,
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("tenants:billing"))
+    current_user: User | None = Depends(verify_internal_or_billing_user),
 ):
     """
-    Deactivates a tenant's subscription.
-    Requires 'tenants:billing' permission.
+    Deactivates or updates status (e.g., PAST_DUE, CANCELED, INACTIVE) of a tenant's subscription.
     """
     if tenant_identifier.isdigit():
         tenant = db.query(TenantAccount).filter(TenantAccount.id == int(tenant_identifier)).first()
@@ -141,7 +186,7 @@ def deactivate_subscription(
         {
             TenantAccount.subscription_status: status_to_set,
         },
-        synchronize_session="fetch"
+        synchronize_session="fetch",
     )
 
     log_activity(
@@ -152,7 +197,7 @@ def deactivate_subscription(
         user_id=current_user.id if current_user else None,
         user_email=current_user.email if current_user else "system: payments-microservice",
         details={"tenant_id": tenant.id, "new_status": status_to_set},
-        request=request
+        request=request,
     )
 
     db.commit()

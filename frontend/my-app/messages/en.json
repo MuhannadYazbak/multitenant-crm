@@ -9,6 +9,16 @@
     "back": "Back",
     "loading": "Loading..."
   },
+  "Subscription": {
+    "title": "Set Subription Duration",
+    "span": "Duration",
+    "1": "1 Month",
+    "3": "3 Months",
+    "6": "6 Months",
+    "12": "Year",
+    "price": "Price",
+    "notAuthorized": "Not Authorized"
+  },
   "Navbar": {
     "workspace": "Workspace",
     "auditLogs": "Audit Logs",
