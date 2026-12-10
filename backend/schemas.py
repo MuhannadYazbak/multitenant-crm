@@ -28,10 +28,10 @@ class TenantResponse(BaseModel):
     tenant_type: str
     status: str
     created_at: datetime
-    subscription_status: str
-    stripe_customer_id: str
-    stripe_subscription_id: str
-    current_period_end: datetime
+    subscription_status: Optional[str] = None
+    stripe_customer_id: Optional[str] = None
+    stripe_subscription_id: Optional[str] = None
+    current_period_end: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
