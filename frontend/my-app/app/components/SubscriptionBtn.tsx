@@ -2,19 +2,22 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 interface SubscribeButtonProps {
   tenantId: string;
-  priceId: string;
-  subscription_status: string;
-  currentPeriodEnd: string;
+  priceId?: string;
+  durationMonths?: number;
+  subscription_status?: string;
+  currentPeriodEnd?: string;
   crmApiUrl?: string;
 }
 
 export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   tenantId,
   priceId = 'price_1U3CjSFReYuSySfNQ5U1EQUV',
+  durationMonths = 1,
   subscription_status = 'INACTIVE',
   currentPeriodEnd,
   crmApiUrl = process.env.NEXT_PUBLIC_CRM_API_URL || '',
@@ -22,6 +25,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(subscription_status);
   const [periodEnd, setPeriodEnd] = useState(currentPeriodEnd);
+  const router = useRouter();
 
   const STRIPE_SERVICE_URL =
     process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL ||
@@ -73,6 +77,7 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
         },
         body: JSON.stringify({
           price_id: priceId,
+          duration_months: durationMonths,
           success_url: `${window.location.origin}/${tenantId}/mypage`,
           cancel_url: `${window.location.origin}/dashboard?payment=cancelled`,
         }),
@@ -90,8 +95,13 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
     }
   };
 
+  const parsedPeriodEnd = periodEnd ? new Date(periodEnd) : null;
+  const hasValidPeriodEnd =
+  parsedPeriodEnd !== null && !Number.isNaN(parsedPeriodEnd.getTime());
+  const isPeriodActive = hasValidPeriodEnd ? parsedPeriodEnd >= new Date() : false;
+
   // If the tenant is already active, render a badge or portal button instead of "Subscribe"
-  if ((new Date(currentPeriodEnd) >= new Date()) && isPro) {
+  if (isPeriodActive && isPro) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <span style={{ 
@@ -105,9 +115,9 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
         }}>
           ✨ {t("proActive")}
         </span>
-        {currentPeriodEnd && (
+        {parsedPeriodEnd && (
           <span style={{ fontSize: '12px', color: '#666' }}>
-            {t("renews")}: {new Date(currentPeriodEnd).toLocaleDateString()}
+            {t("renews")}: {new Date(parsedPeriodEnd).toLocaleDateString()}
           </span>
         )}
       </div>
@@ -117,7 +127,8 @@ export const SubscribeButton: React.FC<SubscribeButtonProps> = ({
   // Active / Unpaid tenant view
   return (
     <button
-      onClick={handleSubscribe}
+      //onClick={handleSubscribe}
+      onClick={()=> router.push(`/${tenantId}/mypage/subscription`)}
       disabled={loading}
       style={{
         padding: '10px 18px',

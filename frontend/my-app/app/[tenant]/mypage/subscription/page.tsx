@@ -14,10 +14,52 @@ export default function Subscription() {
     const router = useRouter();
     const tenant = params?.tenant as string;
     const price = 29;
+    const STRIPE_SERVICE_URL =
+        process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL ||
+        "https://paymentsmicroservice.onrender.com";
 
-    const submit = () => {
-        console.log("duration: ", duration);
-    }
+    const [submitting, setSubmitting] = useState(false);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+    const submit = async () => {
+        if (!tenant) return;
+        setSubmitting(true);
+        setErrorMsg(null);
+
+        try {
+            const response = await fetch(
+                `${STRIPE_SERVICE_URL}/api/v1/subscriptions/create-checkout-session`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Tenant-ID": tenant,
+                    },
+                    body: JSON.stringify({
+                        price_id: "price_1U3CjSFReYuSySfNQ5U1EQUV",
+                        duration_months: duration,
+                        success_url: `${window.location.origin}/${tenant}/mypage`,
+                        cancel_url: `${window.location.origin}/${tenant}/mypage/subscription?payment=cancelled`,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data?.detail || "Failed to start checkout session.");
+            }
+
+            if (data.checkout_url) {
+                window.location.href = data.checkout_url;
+            } else {
+                throw new Error("Checkout URL was not returned.");
+            }
+        } catch (err: any) {
+            setErrorMsg(err?.message || "Something went wrong starting checkout.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     return (
         <div className="bg-slate-50 min-h-screen overflow-x-hidden">
@@ -43,7 +85,15 @@ export default function Subscription() {
 
                     <div className="flex flex-col gap-3">
                         <span>{t("price")}: {duration * price}</span>
-                        <button className="bg-green-200 hover:bg-green-400 shadow-md rounded" onClick={submit}>{tCommon("save")}</button>
+                        {errorMsg && <p className="text-red-500 text-sm">{errorMsg}</p>}
+                        <button
+                            suppressHydrationWarning
+                            disabled={submitting}
+                            className="bg-green-200 hover:bg-green-400 shadow-md rounded disabled:opacity-50"
+                            onClick={submit}
+                        >
+                            {submitting ? tCommon("loading") : tCommon("save")}
+                        </button>
                         <button suppressHydrationWarning className="bg-sky-200 hover:bg-sky-400 shadow-md rounded" onClick={() => router.back()}>{tCommon("back")}</button>
                     </div>
                 </div>

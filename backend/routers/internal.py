@@ -51,7 +51,8 @@ def activate_subscription(
     payload: dict,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(verify_internal_or_billing_user)
+    current_user: User | None = Depends(verify_internal_or_billing_user),
+    ALLOWED_DURATIONS = {1,3,6,12}
 ):
     """
     Activates or updates a tenant's subscription plan.
@@ -69,12 +70,28 @@ def activate_subscription(
 
     cust_id = payload.get("customer_id") or payload.get("customer") or tenant.stripe_customer_id
     sub_id = payload.get("subscription_id") or payload.get("subscription") or tenant.stripe_subscription_id
+    raw_duration = payload.get("duration_months", 1)
+    try:
+        parsed_duration = int(raw_duration)
+    except (TypeError, ValueError):
+        parsed_duration = 1
+    duration_months = parsed_duration if parsed_duration in ALLOWED_DURATIONS else 1
+
+    now_utc = datetime.now(timezone.utc)
+    duration_end_date = now_utc + timedelta(days=30 * duration_months)
 
     period_end = payload.get("period_end")
     if period_end and isinstance(period_end, (int, float)):
-        end_date = datetime.fromtimestamp(period_end, tz=timezone.utc)
+        stripe_end_date = datetime.fromtimestamp(period_end, tz=timezone.utc)
+        end_date = max(stripe_end_date, duration_end_date)
     else:
-        end_date = datetime.now(timezone.utc) + timedelta(days=30)
+        end_date = duration_end_date
+
+    # period_end = payload.get("period_end")
+    # if period_end and isinstance(period_end, (int, float)):
+    #     end_date = datetime.fromtimestamp(period_end, tz=timezone.utc)
+    # else:
+    #     end_date = datetime.now(timezone.utc) + timedelta(days=30)
 
     db.query(TenantAccount).filter(TenantAccount.id == tenant.id).update(
         {
