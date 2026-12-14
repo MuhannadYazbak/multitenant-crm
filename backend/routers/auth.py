@@ -58,6 +58,8 @@ class TenantUserInfo(BaseModel):
     is_active: bool
     roles: List[RoleInfo]
     permissions: List[str]
+    subscription_status: str
+    current_period_end: Optional[datetime]
 
 
 class UserAuthToken(BaseModel):
@@ -163,7 +165,9 @@ def login(request: Request, payload: LoginPayload, db: Session = Depends(get_db)
             "full_name": user.full_name,
             "is_active": user.is_active,
             "roles": roles,
-            "permissions": permissions
+            "permissions": permissions,
+            "subscription_status": tenant.subscription_status,
+            "current_period_end": tenant.current_period_end
         }
     }
 

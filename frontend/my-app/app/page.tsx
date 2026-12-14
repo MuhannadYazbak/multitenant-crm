@@ -19,6 +19,7 @@ interface UserAuthResponse {
     full_name: string;
     roles: Array<{ id: number; name: string; permissions: string[] }>;
     permissions: string[];
+    subscription_status: string;
   };
 }
 
@@ -27,7 +28,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("Login");
@@ -78,8 +79,18 @@ function LoginForm() {
         document.cookie = `user_role=${primaryRole}; path=/; max-age=86400; SameSite=Lax`;
 
         // 3. Redirect to workspace page
-        router.push(`/${tenantSlug}/mypage`);
-        router.refresh();
+        const roleNames = (data.user.roles || []).map((r) => r.name.trim().toLowerCase());
+        const isManagerOrAdmin = roleNames.some((name) => name === "manager" || name === "admin");
+        const isSubscriptionInactive =
+          Boolean(data.user.subscription_status) && data.user.subscription_status !== "ACTIVE";
+
+        if (isManagerOrAdmin && isSubscriptionInactive) {
+          router.push(`/${tenantSlug}/mypage/subscription`);
+        } else {
+          router.push(`/${tenantSlug}/mypage`);
+        }
+        // router.push(`/${tenantSlug}/mypage`);
+        // router.refresh();
       } else {
         setError("Invalid response from server. Missing user credentials or tenant details.");
       }
@@ -135,11 +146,10 @@ function LoginForm() {
           type="submit"
           id="SignIn"
           disabled={loading}
-          className={`p-2.5 rounded font-bold text-white text-sm transition ${
-            loading
+          className={`p-2.5 rounded font-bold text-white text-sm transition ${loading
               ? "bg-slate-400 cursor-not-allowed"
               : "bg-blue-600 hover:bg-blue-700"
-          }`}
+            }`}
         >
           {loading ? t("verifying") : t("signIn")}
         </button>
