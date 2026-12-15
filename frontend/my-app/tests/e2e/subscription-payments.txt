@@ -1,0 +1,110 @@
+import { test, expect } from "@playwright/test";
+import { TenantLoginPage } from "../pages/TenantLoginPage";
+import { SubscriptionPage } from "../pages/SubscriptionPage";
+import { StripeCheckoutPage } from "../pages/StripeCheckoutPage";
+import { useLocale } from "../helpers/locale";
+
+const INACTIVE_TENANT_SLUG = process.env.E2E_INACTIVE_TENANT_SLUG ?? "company-a";
+const MANAGER_EMAIL = process.env.E2E_MANAGER_EMAIL ?? "manager@insurance.com";
+const MANAGER_PASSWORD = process.env.E2E_MANAGER_PASSWORD ?? "my@1234";
+
+// Stripe test-mode card values (keep real test card numbers in env or Stripe test constants)
+const STRIPE_TEST_CARDS = {
+  validVisa: process.env.STRIPE_TEST_CARD_VALID ?? "4242424242424242",
+  insufficientFunds: process.env.STRIPE_TEST_CARD_INSUFFICIENT_FUNDS ?? "4000000000009995",
+  declined: process.env.STRIPE_TEST_CARD_DECLINED ?? "4000000000000002",
+  invalidCard: "4242424242424241",
+};
+
+test.describe("Stripe Subscription Checkout - Success & Failure Cases", () => {
+  let tenantLogin: TenantLoginPage;
+  let subscriptionPage: SubscriptionPage;
+  let stripeCheckout: StripeCheckoutPage;
+
+  test.beforeEach(async ({ page, context }) => {
+    await context.clearCookies();
+    await useLocale(page, "en");
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+
+    tenantLogin = new TenantLoginPage(page);
+    subscriptionPage = new SubscriptionPage(page);
+    // Set second argument to `true` if Stripe is rendered inside an iframe on your domain
+    stripeCheckout = new StripeCheckoutPage(page);
+
+    await tenantLogin.goto();
+    await tenantLogin.login(MANAGER_EMAIL, MANAGER_PASSWORD);
+    await subscriptionPage.expectLoaded(INACTIVE_TENANT_SLUG);
+    await subscriptionPage.selectDuration(1);
+    await subscriptionPage.submitCheckout();
+    await stripeCheckout.expectLoaded();
+  });
+
+  test("completes payment with valid test card and returns to tenant", async ({ page }) => {
+    await stripeCheckout.payWithCard({
+      email: MANAGER_EMAIL,
+      cardNumber: STRIPE_TEST_CARDS.validVisa,
+      expiry: "12/29",
+      cvc: "424",
+      cardholderName: "Test Manager",
+      country: "IL",
+    });
+
+    // Waits for redirect back to tenant workspace / subscription confirmation
+    await expect(page).toHaveURL(new RegExp(`/${INACTIVE_TENANT_SLUG}/mypage`), {
+      timeout: 60000,
+    });
+  });
+
+  test("shows error on expired card", async () => {
+    await stripeCheckout.payWithCard({
+      email: MANAGER_EMAIL,
+      cardNumber: STRIPE_TEST_CARDS.validVisa,
+      expiry: "01/20",
+      cvc: "424",
+      cardholderName: "Test Manager",
+      country: "IL",
+    });
+
+    await stripeCheckout.expectDeclinedOrError();
+  });
+
+  test("shows error on insufficient funds", async () => {
+    await stripeCheckout.payWithCard({
+      email: MANAGER_EMAIL,
+      cardNumber: STRIPE_TEST_CARDS.insufficientFunds,
+      expiry: "12/29",
+      cvc: "424",
+      cardholderName: "Test Manager",
+      country: "IL",
+    });
+
+    await stripeCheckout.expectDeclinedOrError();
+  });
+
+  test("shows error on invalid card number", async () => {
+    await stripeCheckout.payWithCard({
+      email: MANAGER_EMAIL,
+      cardNumber: STRIPE_TEST_CARDS.invalidCard,
+      expiry: "12/29",
+      cvc: "424",
+      cardholderName: "Test Manager",
+      country: "IL",
+    });
+
+    await stripeCheckout.expectDeclinedOrError();
+  });
+
+  test("shows error on wrong/invalid CVC", async () => {
+    await stripeCheckout.payWithCard({
+      email: MANAGER_EMAIL,
+      cardNumber: STRIPE_TEST_CARDS.validVisa,
+      expiry: "12/29",
+      cvc: "000",
+      cardholderName: "Test Manager",
+      country: "IL",
+    });
+
+    await stripeCheckout.expectDeclinedOrError();
+  });
+});
