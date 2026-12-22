@@ -217,14 +217,13 @@ class SubscriptionReconciler:
             self._release_lock()
 
         logger.info(
-            "Reconciliation finished (dry_run=%s): reminders=%s/%s (skipped=%s, failed=%s), expired=%s/%s (failed=%s)",
-            self.config.dry_run,
-            summary.reminders_sent,
+            "Summary counts: checked_reminders=%s, notified=%s (skipped=%s, failed=%s), checked_expired=%s, updated=%s (failed=%s)",
             summary.reminders_found,
+            summary.reminders_sent,
             summary.reminders_skipped,
             summary.reminders_failed,
-            summary.expired_updated,
             summary.expired_found,
+            summary.expired_updated,
             summary.expired_failed,
         )
         return summary
@@ -495,11 +494,7 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
-    # Wire these to your existing FastAPI DB connection + Resend mailer + AuditLog service:
-    # conn = get_psycopg_connection()
-    # mailer = ResendExpirationMailer(override_to=os.getenv("RESEND_TEST_TO_EMAIL"))
-    # audit = DbAuditLogger(conn)
-    #raise NotImplementedError("Connect get_psycopg_connection(), ResendExpirationMailer, and DbAuditLogger.")
+    
     _load_env_if_available()
 
     conn = _get_psycopg_connection()
@@ -529,5 +524,5 @@ def main(argv: list[str] | None = None) -> int:
         conn.close()
 
 
-# if __name__ == "__main__":
-#     sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())
